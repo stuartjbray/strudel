@@ -12,9 +12,9 @@ var d2 = sound("sd").struct(  "- - - - - - - -  - - - - - - - -")
 var d3 = sound("hh").struct(  "- - - - - - - -  - - - - - - - -")
 var d4 = sound("cr").struct(  "- - - - - - - -  - - - - - - - -")
 
-var _drums_intro = drumsPass(stack(  d1, d2  ))            // build up
-var _drums1 =      drumsPass(stack(  d1,  d2,  d3,  d4))   // normal
-var _drums2 =      drumsPass(stack(  d1, d2  ))            // break down
+var _drums_intro =  drumsPass(stack(  d1, d2  ))            // build up
+var _drums1 =       drumsPass(stack(  d1, d2, d3, d4))      // normal
+var _drums2 =       drumsPass(stack(  d1, d2  ))            // break down
 
 
 // Define pass functions for each instrument
