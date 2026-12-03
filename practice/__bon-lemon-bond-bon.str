@@ -2,16 +2,16 @@
 //@by Stuart Bray
 //@url https://soundcloud.com/stuart-j-bray
 
-setcpm(25)
+setcpm(28)
 
 // -------------- Drums
 const drumsPass = (x) => x.color("white");
 
-var d1 = sound("bd:3").struct(  "1 - - -  - - - -  - - - - - - - -").gain(.6).echo(6,1/16,.6)
-var d2 = sound("dr550_sd").struct(  "- - - -  1 - - -  - - 1 - - <-@3 1> - -").gain(.7).speed("1 .9")
+var d1 = sound("bd:3").struct(  "1 - - -  - - - -  - - - - - - - -").gain(.6).echo(6,1/16,.5)
+var d2 = sound("dr550_sd").struct(  "- - - -  1 - - -  - - 1 - - <-@3 1> - -").gain(.5).speed("1 .9")
 var d3 = sound("jd990_sd").struct(  "- - - - - - - -  1 - - - - - 1 -")
 var d3a = sound("hh").struct(  "1*8").gain(".3 .5 .3 .5")
-var d4 = sound("concertmatemg1_sd").struct(  "- - - - - - - -  1 - - - - - - -").gain(.2).room(1)
+var d4 = sound("concertmatemg1_sd").struct(  "- - - - - - - -  1 - - - - - - -").gain(.2)//.room(1)
 
 var _drums0 =  drumsPass(stack(       d1,  ))            // build up
 var _drums1 =       drumsPass(stack(  d1, d2, d3,  d4))      // normal
@@ -19,10 +19,10 @@ var _drums2 =       drumsPass(stack(  d1, d2  ))            // break down
 
 
 // Define pass functions for each instrument
-var chordsPass = (x) => n(x).scale("c4:major").sound("piano").color("red").rel(2)
-var bassPass =   (x) => n(x).scale("c3:major").sound("steinway").color("orange").rel(2)
-var orgPass =   (x) => n(x).scale("c3:major").sound("gm_church_organ").color("cyan").rel(1)
-var banPass =   (x) => n(x).scale("<c2,c3>:major").sound("gm_electric_guitar_clean").color("blue").clip(.3)
+var chordsPass = (x) => n(x).scale("c4:major").sound("piano").color("red").rel(2).pan(.6).gain(.7)
+var bassPass =   (x) => n(x).scale("c3:major").sound("steinway").color("orange").rel(2).pan(.4)
+var orgPass =   (x) => n(x).scale("c3:major").sound("gm_church_organ").color("cyan").rel(1).pan(.6)
+var banPass =   (x) => n(x).scale("<c2,c3>:major").sound("gm_electric_guitar_clean").color("blue").clip(.3).pan(.4)
 
 var stringPass =   (x) => stack(
   n(x).scale("c4:major").sound("gm_cello").color("yellow").rel(.5).gain(.8), //gm_string_ensemble_1
@@ -35,15 +35,16 @@ var arp1 = "[0,1,2,3]"
 var str0 = "<[1 - 1 - - - - <- 1>]>"
 var str1 = "<[1 - - 1] 1>"
 
-// C C F C, C C F G
-
+// Cm D# F F4
 var _chords0 = chordsPass(`<
  [0,1#,4] [1#,4,5#] [1,3,5] [1,3,5#]
 >`).struct(str0).trans("0, 12")
+// C C F C, C C F G
 var _chords1 = chordsPass(`<
  [0,2,4]!2 [0,3,5] [0,2,4]
  [0,2,4]!2 [0,3,5] [1,3,5]
 >`).struct(str1)
+// Fm Em D# Fm,  C# G# G6 G
 var _chords2 = chordsPass(`<
  [3,4#,7] [2,4,6] [1#,4,5#] [1,3,5#,7]
  [0#,3,4#] [0,1#,4#,5#] [-1,1#,4] [-1,1,4]
@@ -70,11 +71,9 @@ var _bass2 = bassPass(`<
  [1 1# 3 - -@3 6] [6 3]
 >`)
 var _bass3 = bassPass(`<
- [- - 0 - - 0 - - ]
- [- - -2# - - -2# - - ]
- [- - 1 - - 1 - - ]
- [- - -2# - - -2# - - ]
->`).trans(-12).gain(.4)
+ - - [-2# 0!3 -@4] -
+ - - [1 1#!3 -@4] -
+>`)//.trans(-12)
 
 
 var _lead0 = stringPass(`<
@@ -99,14 +98,13 @@ var _org1 = orgPass(`<
 var _ban1 = banPass(`<
  - - [4 3 1# 1 ] [3 -@3]
  - - [1# 1 0 -1 ] [1 -@3]
->`).ply(4).room(2)
+>`).ply(4).room(2).gain(.3)
 
-var _sh1 = s("gm_shakuhachi").mask("<- - - 1>").cubic(1).trans(24)
-var _cym1 = s("gm_reverse_cymbal").struct("<-@7 1>").cubic(1)
+var _sh1 = s("gm_shakuhachi").struct("<- [ [1 - 1 -]!8 ] - 1>").cubic(1).trans(24)
+var _cym1 = s("gm_reverse_cymbal:4").struct("<-@7 1>").cubic(1)
 var M = 1
 // M = 0;
 $: arrange(
-  // Change 1 to be M to conditionally mute this stack.
   [M*8, stack(    
     _drums0,    _chords0,     _bass0,    _lead0, _ban1,
     _sh1, _cym1
@@ -118,7 +116,7 @@ $: arrange(
     _drums1,    _chords2,    _bass2,    _lead2,
   )],
   [1*8, stack(    
-    _drums1.lpf(1000),    _chords3,     _bass3, _org1,
+    _drums1.lpf(1000),    _chords3,     _org1, _bass3,  
   )],
   [0*8, stack(
     _drums1,    _chords2,    _bass2,    _lead2,
