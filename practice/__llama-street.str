@@ -1,0 +1,109 @@
+//@title Template
+//@by Stuart Bray
+//@url https://soundcloud.com/stuart-j-bray
+
+setcpm(24)
+
+// -------------- Drums
+const drumsPass = (x) => x.color("white")
+
+var d1 = sound("doepferms404_bd").struct(  "1 - - - - - 1 -  1 - - - - - - -")
+var d2 = sound("rm50_sd").struct(  "- - - - 1 - - -  - - - - 1 - - -").late("0, 0.01").cubic(2).rel(1) //.clip(1)
+var d3 = sound("bossdr550_ht").struct(     "<-@3 [- - 1 - 1 - - 1  - 1 - 1 1 - 1 -]>").speed("[1.2@4 1.1 1 .9]").gain(2)
+var d4 = sound("bossdr550_rim").struct(    "- - - - - - - -  - - 1 1 - - - -")
+var d5 = sound("viscospacedrum_rim").struct("[- 1]*4")
+
+
+var _drums_intro =  drumsPass(stack(  d1, d2  ))            // build up
+var _drums1 =       drumsPass(stack(  d1, d2, d3, d4))      // normal
+var _drums2 =       drumsPass(stack(  d1, d2, d3, d4, d5  ))
+
+
+// Define pass functions for each instrument
+var chordsPass = (x) => stack(
+  n(x).scale("c3:major").sound("gm_synth_brass_1").color("red").att(.2).rel(.2).gain(.6),
+  n(x).scale("c4:major").sound("saw").color("red").clip(.3).rel(.5).gain(.5),
+)
+var bassPass = (x) => stack(
+  n(x).scale("c3:major").sound("gm_synth_strings_2").color("orange").att(0),
+  n(x).scale("c3:major").sound("gm_lead_4_chiff").color("orange").att(0).cubic(1).rel(.4)
+  )
+var leadPass =   (x) => n(x).scale("c3:major").sound("gm_piano").color("yellow")
+var guitPass =   (x) => n(x).scale("c2:major").sound("gm_electric_guitar_clean").color("cyan").cubic(1).room(1)
+var oohPass =   (x) => n(x).scale("c3:major").sound("gm_pad_choir").cubic(.7).color("green")
+
+
+
+// Apply pass functions to patterns
+var _chords1 = chordsPass(`<
+ [-2,0,2] [-2,0,3] [4,6,8] [3,5,7]
+>`)
+var _chords2 = chordsPass(`<
+-
+>`)
+
+var _bass1 = bassPass(`<
+ [5 _ 5 [- 2] [4 5] - 5 _]
+ [3 _ 3 [- 2] [3 5] - 5 _]
+ [4 _ 4 [- 3] [4 1] - 4 _]
+ [2 _ 2 [- 1] [2 5] - 1 _]
+ 
+>`)
+var _bass2 = bassPass(`<
+-
+>`)
+
+var _lead1 = leadPass(`<
+ [0 1 2 3]
+>`)
+var _lead2 = leadPass(`<
+ [3 2 1 0]
+>`)
+var _lead3 = leadPass(`<
+ [0@5 1 2 4] [5]
+ [7 6 2 5@5] [4 5]
+ [0@5 1 2 1] [0]
+ [7 8 9 5@5] [0 1 2 -2 5 6 7 4]
+>`).trans("0,12")
+
+
+var _ooh1 = oohPass(`<
+ [0,2,4] [0,3,5] [1,4,6] [1,3,5]
+>`).struct("[1 - - 1]").trans(12).rel(.5)
+
+var _guit1 = guitPass(`<
+ [5 5 - - -@8 - - 7 7]
+ [3 3 - - -@8 - - 7 7]
+ [4 4 - - -@8 - - 6 6]
+ [2 2 - - -@8 - - 4 4]
+>`)
+
+var _cym = s("gm_reverse_cymbal").struct("<- - - 1>")
+
+var M = 1; // change to M=1 to unmute all stacks with an M.
+// M = 0;
+$: arrange(
+  // Change 1 to be M to conditionally mute this stack.
+  [M*8, stack(    
+    _drums1,
+    _chords1.lpf("<600 _ 800 _ 1000 _ 1400 2000>"),
+    _guit1.hpf("<1200 1100 1000 900 500 300 200 100>").mask("<1@7 [1 -]>").echo(3,1/4,.7),
+    _lead2,
+    _cym,
+  )],
+  [M*8, stack(    
+    _drums1,    _chords1,     _bass1,    _lead1,    _ooh1, _guit1,
+  )],
+  [M*8, stack(
+    _drums1,    _chords1.trans(-12),    _bass1.trans(12),    _lead2,    _ooh1,  _guit1,
+  )],
+  [1*8, stack(    
+    _drums2,
+    _chords1,
+    _lead3,
+  )],
+  [0*8, stack(
+    _drums1,
+    _chords2,    _bass2,    _lead2,
+  )],
+  ).punchcard()
