@@ -46,7 +46,7 @@ var _bass1 = bassPass(`<
  [5 _ 5 [- 2] [4 5] - 5 _]
  [3 _ 3 [- 2] [3 5] - 5 _]
  [4 _ 4 [- 3] [4 1] - 4 _]
- [2 _ 2 [- 1] [2 5] - 1 _]
+ [2 _ 2 [- 1] [2 5] - <1 6> _]
  
 >`)
 var _bass2 = bassPass(`<
@@ -54,10 +54,10 @@ var _bass2 = bassPass(`<
 >`)
 
 var _lead1 = leadPass(`<
- [0 1 2 3]
+ [- 0 2 3]
 >`)
 var _lead2 = leadPass(`<
- [3 2 1 0]
+ [3 2 - 0]
 >`)
 var _lead3 = leadPass(`<
  [0@5 1 2 4] [5]
