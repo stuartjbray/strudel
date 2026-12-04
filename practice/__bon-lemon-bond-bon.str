@@ -19,7 +19,9 @@ var _drums2 =       drumsPass(stack(  d1, d2  ))            // break down
 _$: _drums1
 
 // Define pass functions for each instrument
-var chordsPass = (x) => n(x).scale("c4:major").sound("piano").color("red").rel(2).pan(.6).gain(.4)
+var chordsPass = (x) => n(x).scale("c3:major").sound("piano").color("red").rel(.3).pan(.6).gain(.6) // attacky
+var chords2Pass = (x) => n(x).scale("c3:major").sound("piano").color("red").att(.5).rel(.4).pan(.6).gain(.4).room(1) // mellower
+
 var orgPass =   (x) => n(x).scale("c3:major").sound("gm_church_organ").color("cyan").rel(1).pan(.6)
 var banPass =   (x) => n(x).scale("<c2,c3>:major").sound("gm_electric_guitar_clean").color("blue").clip(.3).pan(.4)
 
@@ -79,9 +81,9 @@ var _bass2 = bassPass(`<
  [1 1# 3 - -@3 6] [6 3]
 >`)
 var _bass3 = bassPass(`<
- - - [-2# 0!3 -@4] -
- - - [1 1#!3 -@4] -
->`)//.trans(-12)
+ - [-@7 -3] [-2# 0!3 -@4] -
+ - [-@7 -3] [1 1#!3 -@4] -
+>`).trans(-12).gain(.4)
 
 
 var _lead0 = stringPass(`<
@@ -104,16 +106,16 @@ var _org1 = orgPass(`<
 >`)
 
 var _ban1 = banPass(`<
- - - [4 3 1# 1 ] [3 -@3]
- - - [1# 1 0 -1 ] [1 -@3]
->`).ply(4).room(2).gain(.3)
+ - - [1 1# 3 4] [3 -@3]
+ - - [-1 0 1 1#] [1 -@3]
+>`).ply(4).room(2).gain(.6)
 
 var _sh1 = s("gm_shakuhachi").struct("<- [ [1 - 1 -]!8 ] - 1>").cubic(1).trans(24)
 var _cym1 = s("gm_reverse_cymbal:4").struct("<-@7 1>").cubic(1)
 var M = 1
 // M = 0;
 $: arrange(
-  [0*8, stack(    
+  [M*8, stack(    
     _drums0,    _chords0,     _bass0,    _lead0, _ban1,
     _sh1, _cym1
   )],
