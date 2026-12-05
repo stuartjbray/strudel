@@ -1,0 +1,77 @@
+// Offline sound test: plays 20 random sounds, one per cycle, all loaded from your local server.
+// 1) Serve the samples folder:  npx http-server C:\Source_GitHub\strudel\samples -p 8000 --cors
+// 2) Reload the Strudel page (clears any soundfonts already cached from the web)
+// 3) Paste this in and run it. Re-run to get a new random 20.
+// The console panel shows each sound as it plays: [category] name:n
+// To prove nothing comes from the web: DevTools > Network > tick "Offline" (localhost still works),
+// or watch the Network tab - every request should go to localhost:8000.
+
+const L = 'http://localhost:8000/'
+
+// Fetch a sample map, point it at the local folder, register it.
+// (Strudel uses a JSON's own _base over the base you pass, so it is overwritten here.
+//  Comment lines are stripped because piano-zz.json contains // comments.)
+const load = async (path, folder, options = {}) => {
+  const text = await fetch(L + path).then((r) => r.text())
+  const map = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''))
+  if (folder) map._base = L + folder
+  await samples(map, map._base, options)
+  return map
+}
+
+// ---- load everything locally ----
+setSoundfontUrl(L + 'webaudiofontdata/sound')
+const drums = { tag: 'drum-machines' }
+const maps = {
+  machines: await load('dough-samples/tidal-drum-machines.json', 'machines/', drums),
+  sp12: await load('dough-samples/EmuSP12.json', 'machines/', drums),
+  uzu: await load('uzu-drumkit.json', null, drums),
+  mridangam: await load('mridangam.json', null, drums),
+  vcsl: await load('dough-samples/vcsl.json', 'VCSL-master/'),
+  dirt: await load('dough-samples/Dirt-Samples.json', 'Dirt-Samples-master/'),
+  piano: await load('dough-samples/piano-zz.json', 'dough-samples/piano-zz/'),
+  wavetables: await load('uzu-wavetables.json'),
+}
+aliasBank(L + 'tidal-drum-machines-alias.json')
+
+// ---- build the candidate lists: { cat, name, count, pitched } ----
+// A map entry that is an object (note -> file) is a pitched instrument; an array is a set of hits.
+const entries = (cat, ...ms) =>
+  ms.flatMap((m) =>
+    Object.entries(m)
+      .filter(([k]) => k !== '_base')
+      .map(([name, v]) => ({
+        cat,
+        name: name.toLowerCase(),
+        count: Array.isArray(v) ? v.length : 1,
+        pitched: !Array.isArray(v) || cat === 'wavetable',
+      })),
+  )
+const soundfonts = Object.entries(soundMap.get())
+  .filter(([, s]) => s.data?.type === 'soundfont')
+  .map(([name, s]) => ({ cat: 'soundfont', name, count: s.data.fonts.length, pitched: true }))
+
+const pools = [
+  [6, entries('drum', maps.machines, maps.sp12, maps.uzu, maps.mridangam)],
+  [6, entries('sample', maps.vcsl, maps.dirt, maps.piano)],
+  [3, entries('wavetable', maps.wavetables)],
+  [5, soundfonts],
+]
+
+// ---- pick 20 at random (6 drums, 6 samples, 3 wavetables, 5 soundfonts) and shuffle ----
+const shuffle = (xs) => xs.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x)
+const picks = shuffle(pools.flatMap(([howMany, pool]) => shuffle(pool).slice(0, howMany)))
+  .map((p) => ({ ...p, n: Math.floor(Math.random() * p.count) }))
+
+// ---- one sound per cycle: pitched sounds play a short arpeggio, hits play 4 times ----
+// pure() is used instead of mini-notation strings so names containing "-" or "." are safe.
+// Each cycle repeats the sound, so if the first hit is skipped while it loads, you still hear it.
+$: cat(
+  ...picks.map((p) => {
+    const sound = pure({ s: p.name, n: p.n, cat: p.cat })
+    return p.pitched ? note("c3 e3 g3 c4").set(sound) : sound.fast(4)
+  }),
+)
+  .log((h) => `[${h.value.cat}] ${h.value.s}:${h.value.n}`)
+  .gain(0.8)
+  .room(0.2)

@@ -1,0 +1,20 @@
+
+ Installation:
+-- run script 'download-missing-samples.mjs' to get all files into /samples folder. (not git tracked)
+
+ To serve audio files locally
+-- serve files on 8000
+http-server C:\Source_GitHub\strudel\samples -p 8000 --cors -c-1
+
+-- put this at top of a str (or in prebake)
+samples('http://localhost:8000/uzu-drumkit.json', '', { tag: 'drum-machines' })
+samples('http://localhost:8000/uzu-wavetables.json')
+samples('http://localhost:8000/mridangam.json', '', { tag: 'drum-machines' })
+aliasBank('http://localhost:8000/tidal-drum-machines-alias.json')
+setSoundfontUrl('http://localhost:8000/webaudiofontdata/sound')
+
+-- To run strudel repo locally:
+ pnpm i // first install on new machine
+ pnpm dev // run offline
+
+

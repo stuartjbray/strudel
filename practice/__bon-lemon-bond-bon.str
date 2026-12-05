@@ -189,7 +189,7 @@ var _lead8 = string2Pass(`<
 var _sh1 = s("gm_shakuhachi").struct("<- [ [1 - 1 -]!8 ] - 1>").cubic(1).trans(24)
 var _cym1 = s("gm_reverse_cymbal:4").cubic(1)
 var M = 1
-// M = 0;
+M = 0;
 $: arrange(
   [M*8, stack(    
     _drums0.mask("<-@4 1@4>"),
@@ -208,13 +208,12 @@ $: arrange(
   [M*1, stack(
     _drums1, _cym1
   )],
-  [1*8, stack( // section 4
+  [M*8, stack( // section 4
     _drums2,
     _chords4,    _bass4,    _lead4,
   )],
   [M*2, stack( // sting
-    dSting,
-    _chords5,    _bass5,    _lead5,
+    dSting,    _chords5,    _bass5,    _lead5,
   )],
   [M*4, stack( 
     _drums1,
@@ -224,5 +223,19 @@ $: arrange(
     _drums1,
     _chords7,    _bass7,    _lead7,
   )],
+  [M*8, stack(    
+    _drums1,    _chords1.trans(12).s("gm_violin"),     _bass1.trans("0,12,24"),    _lead1.trans(-12).s("gm_oboe"),
+  )],
+  [M*8, stack(
+    _drums1,    _chords2.trans(12).s("gm_violin"),     _bass2.trans("0,12,24"),    _lead2.trans(-12).s("gm_oboe"),
+  )],
+  [1*2, stack( // sting
+    dSting,    _chords5,    _bass5,    _lead5,
+  ).mask("<1 [1 -] - ->")],
+  [1*4, stack(
+    silence
+  )],
+
+  
 ).punchcard()
   
