@@ -82,7 +82,7 @@ var _lead2 = leadPass(`<
 
 
 var M = 1;
-M = 0;
+// M = 0;
 $: arrange(
   [M*4, stack(    
     _drums_intro,
@@ -107,9 +107,10 @@ $: arrange(
     _lead1.late(.25).trans(12),
   )],
   [1*8, stack(    
+    _lead1.trans(12),
     _drums2,
     _chords3,     _chords4, 
-    _bass1.trans(24),
+    _bass1.trans(24).gain(.7),
   )],
   [1*8, stack(    
     _drums2,

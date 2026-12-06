@@ -1,4 +1,4 @@
-//@title Template
+//@title llama street
 //@by Stuart Bray
 //@url https://soundcloud.com/stuart-j-bray
 
@@ -8,16 +8,16 @@ setcpm(24)
 const drumsPass = (x) => x.color("white")
 
 var d1 = sound("doepferms404_bd").struct(  "1 - - - - - 1 -  1 - - - - - - -")
-var d2 = sound("rm50_sd").struct(  "- - - - 1 - - -  - - - - 1 - - -").late("0, 0.01").cubic(2).rel(1) //.clip(1)
+var d2 = sound("rm50_sd").struct(  "- - - - 1 - - -  - - - - 1 - - -").late("0, 0.01").cubic(.6).rel(1) //.clip(1)
 var d3 = sound("bossdr550_ht").struct(     "<-@3 [- - 1 - 1 - - 1  - 1 - 1 1 - 1 -]>").speed("[1.2@4 1.1 1 .9]").gain(2)
+var d3a = sound("bossdr550_ht").struct(     "<-@3 [- - 1 1 1 1 - -  1 1 1 1 - - - -]>").speed("[ - - 1.2 1.2 1 1.2 - - 1.2 1.2 1 1.2 - - - -   ]").gain(2)
 var d4 = sound("bossdr550_rim").struct(    "- - - - - - - -  - - 1 1 - - - -")
 var d5 = sound("viscospacedrum_rim").struct("[- 1]*4")
 
 
 var _drums_intro =  drumsPass(stack(  d1, d2  ))            // build up
-var _drums1 =       drumsPass(stack(  d1, d2, d3, d4))      // normal
+var _drums1 =       drumsPass(stack(  d1, d2, "<0@4 1@4>".pick([d3, d3a]), d4  ))      // normal
 var _drums2 =       drumsPass(stack(  d1, d2, d3, d4, d5  ))
-
 
 // Define pass functions for each instrument
 var chordsPass = (x) => stack(
@@ -35,11 +35,13 @@ var oohPass =   (x) => n(x).scale("c3:major").sound("gm_pad_choir").cubic(.7).co
 
 
 // Apply pass functions to patterns
+// Am F G F
 var _chords1 = chordsPass(`<
  [-2,0,2] [-2,0,3] [4,6,8] [3,5,7]
 >`)
+// Am F Dm Em
 var _chords2 = chordsPass(`<
--
+ [-2,0,2] [-4,-2,0] [-6,-4,-2] [-5,-3,-1]
 >`)
 
 var _bass1 = bassPass(`<
@@ -70,6 +72,10 @@ var _lead3 = leadPass(`<
 var _ooh1 = oohPass(`<
  [0,2,4] [0,3,5] [1,4,6] [1,3,5]
 >`).struct("[1 - - 1]").trans(12).rel(.5)
+var _ooh2 = oohPass(`<
+ [-2,2] [-4,2] [-6,-2] [-5,-3#]
+>`).trans(24).arp("[ 0 1 - - ]").att(.3).rel(.5)
+
 
 var _guit1 = guitPass(`<
  [5 5 - - -@8 - - 7 7]
@@ -77,18 +83,20 @@ var _guit1 = guitPass(`<
  [4 4 - - -@8 - - 6 6]
  [2 2 - - -@8 - - 4 4]
 >`)
+var _guit2 = guitPass(`<
+ [-@4 [0 2] [-2 -3] -2 _ ] [-@4 [-4 -3] [-4 -5] -4 _ ] [-6 - -6 -4 - -4 -3 _] [ -5 - -5 -3 - -3 -1 _]
+>`).trans(12)
 
 var _cym = s("gm_reverse_cymbal").struct("<- - - 1>")
 
-var M = 1; // change to M=1 to unmute all stacks with an M.
-// M = 0;
+var M = 1
+// M = 0
 $: arrange(
-  // Change 1 to be M to conditionally mute this stack.
   [M*8, stack(    
     _drums1,
     _chords1.lpf("<600 _ 800 _ 1000 _ 1400 2000>"),
     _guit1.hpf("<1200 1100 1000 900 500 300 200 100>").mask("<1@7 [1 -]>").echo(3,1/4,.7),
-    _lead2,
+    _lead2.gain("<1.2@4 .8@4>"),
     _cym,
   )],
   [M*8, stack(    
@@ -97,13 +105,13 @@ $: arrange(
   [M*8, stack(
     _drums1,    _chords1.trans(-12),    _bass1.trans(12),    _lead2,    _ooh1,  _guit1,
   )],
-  [1*8, stack(    
+  [M*8, stack(    
     _drums2,
     _chords1,
-    _lead3,
+    _lead3.gain(1.4),
   )],
-  [0*8, stack(
+  [M*8, stack(
     _drums1,
-    _chords2,    _bass2,    _lead2,
+    _chords2,    _bass2,    _lead2, _ooh2, _guit2,
   )],
   ).punchcard()

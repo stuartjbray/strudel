@@ -3,8 +3,21 @@
 //@url https://soundcloud.com/stuart-j-bray
 
 setcpm(30)
+
+window.registerFunc = (name, func) => {
+    strudelScope[name] = func;
+    window[name] = func;  
+}
+
+registerFunc('muffleIn', (pat,n) => pat.lpf(cosine.range(0,1500).slow(n*2)))
+registerFunc('muffleOut', (pat,n) => pat.lpf(cosine.range(1500,0).slow(n*2)))
+registerFunc('tinnyIn', (pat,n) => pat.hpf(cosine.range(0,1500).slow(n*2)))
+registerFunc('tinnyOut', (pat,n) => pat.hpf(cosine.range(1500,0).slow(n*2)))
+
+
 var m4 = "<-@3 1>" 
 var m_4 = "<1@3 ->"  
+
 
 // -------------- Drums
 const drumsPass = (x) => x.color("white");
@@ -187,5 +200,5 @@ $: arrange(
   
 
  [1*4, silence]
-).punchcard()
+)//.punchcard()
   
