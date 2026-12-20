@@ -1,30 +1,32 @@
-//@title timefall
+//@title time-based-array
 //@by Stuart Bray
 //@url https://soundcloud.com/stuart-j-bray
 
 setcpm(30)
 
 // -------------- Drums
-const drumsPass = (x) => x.color("white").room(2.5).gain(.5);
+const drumsPass = (x) => x.color("white").gain(.5);
 
 var d1 = sound("bd").struct(  "1 - - - - - - -")
+var d1x = sound("bd*4").room(".5")
+
 var d2 = sound("rim").struct( "- - - 1 - - <- 1 - 1*4> -")
 var d3 = sound("hh").struct(  "- - - - - - - 1")
 var d4 = sound("sd").struct(  "- - - - - 1 - -")
-var d1x = sound("bd*4").room("[0 1 2 1]")
+var d5 = s("rolandd70_sd").struct("- 1 - - 1 - - <- 1 1*3 1>")
 
-var _drums_intro = drumsPass(stack( d1, d2  ))            // build up
-var _drums1 =      drumsPass(stack(  d1,  d2,  d3,  d4))  // normal
-var _drums2 =      drumsPass(stack(  d1, d2  ))           // break down
+var _drums_intro = drumsPass(stack(  d1, d2  ))
+var _drums1 =      drumsPass(stack(  d1, d2,  d3,  d4))  // normal
+var _drums2 =      drumsPass(stack(  d1, d2, ))
 
 
 // Define pass functions for each instrument
 var chordsPass = (x) => n(x).scale("c3:major").sound("gm_electric_bass_finger").color("red").release(1)
 var bassPass = (x)   => n(x).scale("c3:major").sound("sin").color("orange").release(.4).attack(.2).gain(.6)
-var leadPass = (x)   => n(x).scale("c3:major").sound("piano").color("yellow")
+var leadPass = (x)   => n(x).scale("c3:major").sound("saw").color("yellow").rel(.5)
 var triPass = (x)   => n(x).scale("c4:major").sound("triangle").color("green").release(.4).room(1.2)
 var sirPass = (x)   => n(x).scale("c3:major").sound("kawai:5").color("blue").gain(.3)
-var dugPass = (x)   => n(x).scale("c2:major").sound("gm_electric_guitar_jazz:2").color("purple").clip(.2).release(.3)
+var dugPass = (x)   => n(x).scale("c2:major").sound("gm_electric_guitar_jazz:2").color("purple").clip(.2).release(.3).gain(1)
 
 // Apply pass functions to patterns
 var _chords1 = chordsPass(`<
@@ -61,7 +63,8 @@ var _lead1 = leadPass(`<
 -
 >`)
 var _lead2 = leadPass(`<
--
+ 0 1 [2 _ - -2] [- [3,5]] 
+ 0 1 [-2 _ - -] [- [3,5]] 
 >`)
 
 var _tri1 = triPass(`<
@@ -88,8 +91,8 @@ var _dug1 = dugPass(`<
 >`)
 
 
-var M = 1;
-// M = 0;
+var M = 1
+M = 0
 $: arrange(
   [M*4, stack(        
     _drums1,     _chords1,     
@@ -103,15 +106,15 @@ $: arrange(
     _dug1,
   )],
   
-  [M*8, stack(
-    _drums1, d1x.lpf(500),
-    _chords2.lpf(400),    _bass2,    _lead2,    
+  [1*8, stack(
+    _drums2, d1x.lpf(500),
+    _chords2.lpf(400),    _bass2,    _lead2.gain(.4),    
     _tri1.gain(.5), _tri2,
     _sir1.echo(4,1/2,.5),
   )],
   [1*8, stack(
-    _drums1, d1x,
-    _chords3.lpf(400),    _bass2,    _lead2,    _tri2,
+    _drums2, d1x,
+    _chords3.lpf(400),    _bass2,    _lead2.trans(12).gain(.4),    _tri2,
     _sir2.echo(4,1/2,.5),
   )],
 
