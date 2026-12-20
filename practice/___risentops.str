@@ -16,6 +16,7 @@ var d5 = sound("- sd - [- sd], <- - >").cubic(".5 1")
 var _drums_intro = drumsPass(stack( d1, d2  ))            // build up
 var _drums1 =      drumsPass(stack(  d1, d2,  d3,  d4 ))  // normal
 var _drums2 =      drumsPass(stack(  d1, d2,  d3,  d4, d5  )) 
+var _drums3 =      drumsPass(stack(  d1, d2,    )) 
 
 
 // Define pass functions for each instrument
@@ -26,6 +27,8 @@ var rumPass = (x)   => n(x).scale("c4:major").sound("gm_pan_flute").color("green
 var padPass = (x) => n(x).scale("c4:major").sound("gm_fx_soundtrack:3").color("blue").release(1)
 var dugPass = (x) => n(x).scale("c2:major").sound("gm_lead_8_bass_lead:9").color("purple")
 var sPass = (x) => n(x).scale("c3:major").sound("saw").color("cyan")
+
+_$: sPass('1')
 
 
 // Apply pass functions to patterns
@@ -93,9 +96,9 @@ var _dug1 = dugPass(`<
 
 // ---------------- Part 4
 var _chords4 = chordsPass(`<
- [4 _ 6 4] [- 7 6 4]
- [2 3 4 -] [- - 4 -]
- [2 - 3 2] [- 1 1 0]
+ [4 _ 6 4] [- - [7 6] 4]
+ [2 - [3 4] -] [- - 4 -]
+ [2 - [3 2] -] [- - 1 0]
  [2 - - -] [- - 4 -]
 >`).trans(12)
 var _chords4a = chordsPass(`<
@@ -108,17 +111,22 @@ var _rum4 = rumPass(`<
  3 2 1 2 0 1 5 0
 >`).arp("<[0 - 0 0][0 -]>")
 
-var _s1 = sPass(`< [0*8]>`).gain(sine.range(0,1))
-var _s2 = sPass(`< [3*8]>`).gain(sine.range(0,1))
+var _s1 = sPass(`< [0*8]>`).gain(sine.range(0,1)).mask("<1@6 - ->")
+var _s2 = sPass(`< [3*8]>`).gain(sine.range(0,1)).mask("<1@6 - ->")
+
+var _dug0 = dugPass(`<
+ [<0 4> - 2 3]
+ [- - 3 2]
+>`).mask("<1@6 - ->")
 
 var M = 1;
- M=0;
+ // M=0;
 $: arrange(
   [M*8, stack(    
     _drums1,    _chords1,     _rum1,
   )],
   [M*8, stack(
-    _drums1,    _chords2,    _rum2,
+    _drums1,    _chords2,    _rum2, _dug0,
   )],
   [M*8, stack(    
     _drums1,    _chords1,     _bass1,    _rum1, _pad1,
@@ -132,11 +140,11 @@ $: arrange(
     _leadDown,
   )],
 
-  [1*8, stack(    
+  [M*8, stack(    
     _drums2,    _chords1.trans(12),     _bass1,    _lead1,    _dug1,
   )],
   
-  [1*8, stack(
+  [M*8, stack(
     _drums2,
     stack(
       _chords2.trans(12),    _bass2,    _lead1,_lead1a,
@@ -144,11 +152,13 @@ $: arrange(
     _leadDown,
   )],
   [1*8, stack(
-    _drums2,
-    _chords4,
+    _drums3.lpf(1000),
+    _chords4.ply(8).trans("[0 -12]*4"),
+    _dug0.trans(12).room(.5).rel(.5), _pad1.trans(12),
+    _rum1.trans(12).ply(2).mask("[- 1]"),
   )],
   [1*8, stack(
-    _drums2,
+    _drums3,
     _chords4,_chords4a,
     _rum4,
     _pad1.trans(-12),
